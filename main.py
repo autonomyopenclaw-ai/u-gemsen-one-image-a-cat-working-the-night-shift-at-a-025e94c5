@@ -77,7 +77,6 @@ def fill_circle(buf, cx, cy, radius, color):
     if radius <= 0:
         return
     r, g, b = color
-    lo, hi = max(0, cx - radius), min(W, cx + radius + 1)
     for yy in range(max(0, cy - radius), min(H, cy + radius + 1)):
         dy = yy - cy
         dx_max = int(math.sqrt(max(0, radius * radius - dy * dy)))
@@ -194,7 +193,6 @@ SHELF_PANEL = (26, 36, 60)
 # ---------------------------------------------------------------- scene
 
 def scene_background(buf):
-    # wall with a slight gradient, floor, counter band
     for y in range(H):
         t = min(1.0, y / float(700))
         r = int(WALL_TOP[0] + (WALL_BOTTOM[0] - WALL_TOP[0]) * t)
@@ -210,7 +208,6 @@ def scene_background(buf):
             buf[i] = r
             buf[i + 1] = g
             buf[i + 2] = b
-    # horizon groove
     fill_rect(buf, 0, 698, W, 3, COUNTER_TOP_EDGE)
 
 
@@ -219,16 +216,12 @@ def scene_window(buf):
     fill_rect(buf, wx, wy, ww, wh, CLOCK_RIM)
     ix, iy, iw, ih = wx + 8, wy + 8, ww - 16, wh - 16
     fill_rect(buf, ix, iy, iw, ih, NIGHT_SKY)
-    # stars
     for (sx, sy) in ((800, 130), (830, 160), (850, 300), (870, 210), (900, 280), (810, 300)):
         fill_rect(buf, sx, sy, 2, 2, WHITE)
-    # crescent moon
     fill_circle(buf, 920, 175, 30, MOON)
     fill_circle(buf, 935, 165, 24, NIGHT_SKY)
-    # mullions
     fill_rect(buf, ix + iw // 2 - 4, iy, 8, ih, CLOCK_RIM)
     fill_rect(buf, ix, iy + ih // 2 - 4, iw, 8, CLOCK_RIM)
-    # OPEN sign above the window
     fill_rect(buf, 830, 92, 120, 26, (16, 40, 34))
     rounded_rect(buf, 826, 88, 128, 34, 4, SIGN_GLOW)
     draw_text(buf, 838, 100, "OPEN", 4, (160, 255, 175))
@@ -239,27 +232,21 @@ def scene_clock(buf):
     fill_circle(buf, cx, cy, r, CLOCK_RIM)
     fill_circle(buf, cx, cy, r - 10, (244, 244, 238))
     fill_circle(buf, cx, cy, r - 12, CLOCK_RIM)
-    # hour marks
     for a in range(12):
         ang = math.radians(a * 30)
         mx = int(cx + (r - 24) * math.sin(ang))
         my = int(cy - (r - 24) * math.cos(ang))
-        px_set = (mx, my)
-        fill_rect(buf, px_set[0], px_set[1], 4, 4, CLOCK_RIM)
-    # hands: 3:00 -> hour hand at 3 (right), minute hand at 12 (up)
+        fill_rect(buf, mx, my, 4, 4, CLOCK_RIM)
     thick_line(buf, cx, cy, cx + 40, cy, 5, CLOCK_RIM)
     thick_line(buf, cx, cy, cx, cy - 52, 5, CLOCK_RIM)
     fill_circle(buf, cx, cy, 6, CLOCK_RIM)
 
 
 def scene_shelves(buf, x0, y0, w):
-    """One shelf unit with three rows of snack bags."""
-    # back panel
     fill_rect(buf, x0, y0, w, 310, SHELF_PANEL)
     fill_rect(buf, x0, y0, w, 8, (36, 46, 74))
     levels = (y0 + 50, y0 + 140, y0 + 230)
     for i, sy in enumerate(levels):
-        # shelf board
         fill_rect(buf, x0, sy, w, 10, (96, 66, 42))
         fill_rect(buf, x0, sy + 10, w, 4, (72, 48, 30))
         n = max(3, (w - 20) // 58)
@@ -267,28 +254,21 @@ def scene_shelves(buf, x0, y0, w):
             bx = x0 + 12 + k * 58
             c = BAG_COLORS[(k + i) % len(BAG_COLORS)]
             rounded_rect(buf, bx, sy - 50, 46, 52, 6, c)
-            # white label band on each bag
             fill_rect(buf, bx + 8, sy - 34, 30, 10, WHITE)
-            # little bottle dot
             if k % 2 == 0:
                 fill_rect(buf, bx + 36, sy - 30, 8, 8, c)
-    # frame
     fill_rect(buf, x0, y0, 6, 310, (72, 48, 30))
     fill_rect(buf, x0 + w - 6, y0, 6, 310, (72, 48, 30))
 
 
 def scene_till(buf):
-    """Register/till on the counter front, left side."""
     x, y, w, h = 110, 730, 220, 150
     rounded_rect(buf, x, y, w, h, 10, DARK_GRAY)
-    # screen
     rounded_rect(buf, x + 14, y + 14, w - 28, 56, 6, (26, 28, 34))
     draw_text(buf, x + 34, y + 28, "3:00", 5, SCREEN_GREEN)
-    # buttons
     for r in range(2):
         for c in range(4):
             fill_rect(buf, x + 28 + c * 44, y + 92 + r * 26, 30, 16, MID_GRAY)
-    # receipt paper sticking out to the left
     fill_rect(buf, x - 66, y + 10, 56, 44, WHITE)
     fill_rect(buf, x - 66, y + 10, 56, 6, (210, 210, 205))
     for line in range(4):
@@ -296,22 +276,18 @@ def scene_till(buf):
 
 
 def scene_scanner(buf):
-    """Barcode scanner on the counter front, right side."""
     x, y, w, h = 620, 730, 150, 46
     rounded_rect(buf, x, y, w, h, 10, DARK_GRAY)
-    # glass
     fill_ellipse(buf, x + 55, y + 23, 26, 17, (44, 46, 56))
     fill_ellipse(buf, x + 55, y + 23, 21, 13, RED)
-    # scan button
     fill_circle(buf, x + 118, y + 23, 14, MID_GRAY)
     fill_circle(buf, x + 118, y + 23, 9, (160, 166, 180))
-    # laser beam
+    # status LED
+    fill_circle(buf, x + 20, y + 20, 4, RED)
     thick_line(buf, x + 55, y + 23, x + 55 - 26, y + 23 - 30, 2, (255, 120, 110))
 
 
 def scene_cat(buf):
-    """The cat: small tabby, tired, in a tiny uniform vest with a name tag,
-    one paw on the scanner."""
     cx = 430
     # haunches / body behind the counter area
     fill_ellipse(buf, cx, 640, 150, 110, CAT_ORANGE)
@@ -350,13 +326,13 @@ def scene_cat(buf):
         fill_ellipse(buf, ex_, ey_ + 2, 17, 16, (94, 168, 96))
         fill_circle(buf, ex_, ey_ + 4, 7, EYE_DARK)
         fill_circle(buf, ex_ - 5, ey_ - 1, 3, WHITE)
-        # tired lid: dark bar over the top half of the eye
+        # tired lids: dark bars above the eyes (closed, half-lidded look)
         for lx in range(ex_ - 24, ex_ + 25):
-            set_px(buf, lx, ey_ - 14, CAT_ORANGE)
-            set_px(buf, lx, ey_ - 10, CAT_ORANGE)
-        # lashes
-        for lx in range(ex_ - 24, ex_ + 25, 2):
-            set_px(buf, lx, ey_ - 16, EYE_DARK)
+            set_px(buf, lx, ey_ - 28, CAT_ORANGE)
+            set_px(buf, lx, ey_ - 24, CAT_ORANGE)
+        # lashes above the eyes
+        for lx in range(ex_ - 26, ex_ + 27, 2):
+            set_px(buf, lx, ey_ - 32, EYE_DARK)
     # nose
     fill_ellipse(buf, cx, 530, 14, 10, NOSE_PINK)
     # mouth: small professional line
